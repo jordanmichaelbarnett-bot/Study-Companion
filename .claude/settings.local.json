@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(shopt -s dotglob)",
+      "Bash(mv study-companion/* .)",
+      "Bash(mv study-companion/.gitignore .)",
+      "Bash(mv study-companion/.git .)",
+      "Bash(rm -rf study-companion)",
+      "Bash(cp -a study-companion/. .)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "youtube-transcript"
+  ]
+}

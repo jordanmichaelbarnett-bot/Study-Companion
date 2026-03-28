@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "youtube-transcript": {
+      "type": "http",
+      "url": "https://youtube-transcript-mcp.ergut.workers.dev/mcp"
+    }
+  }
+}
