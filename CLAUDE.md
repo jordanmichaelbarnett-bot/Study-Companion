@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-A Next.js application that helps a 1st-year civil engineering student (Associates degree, Southern Cross University, Australia) reduce study time by ingesting all course content and guiding the student through assignments with expert-level tutoring. The app performs a "backwards pass" on assignments: it analyzes the assignment brief against all available course material, then guides the student through producing the assignment — the student learns by doing, with Claude acting as an expert professor standing behind them.
+A Next.js application that helps a 1st-year civil engineering student (Associates degree, Southern Cross University, Australia) reduce study time by ingesting all course content and guiding the student through assignments with expert-level tutoring. The app performs a "backwards pass" on assignments: it analyzes the assignment brief against all available course material, then guides the student through producing the assignment — the student learns by doing, with the AI tutor acting as an expert professor standing behind them.
 
 ## Critical Rules
 
@@ -21,12 +21,13 @@ A Next.js application that helps a 1st-year civil engineering student (Associate
 | Next.js | 16.2.1 | App Router, NOT Pages Router |
 | @supabase/supabase-js | 2.100.1 | Supabase JS client |
 | @supabase/ssr | 0.9.0 | Server-side Supabase for Next.js |
-| @anthropic-ai/sdk | 0.80.0 | |
+| @google/genai | 1.47.0 | Gemini API client (primary AI provider) |
+| @anthropic-ai/sdk | 0.80.0 | Reserved for future use |
 | Playwright | 1.58.2 | Uses Chrome for Testing, not Chromium |
 | Tailwind CSS | 4.2.2 | CSS-native config (`@import "tailwindcss"`), NO tailwind.config.js |
 | shadcn CLI | 4.1.1 | Package is `shadcn` (NOT `shadcn-ui`). Install: `npx shadcn@latest init` |
 | pdf-parse | — | Check at install time |
-| zod | — | Check at install time |
+| zod | 4.3.6 | Schema validation (v4 API — uses `z.url()` not `z.string().url()`) |
 
 **When in doubt, run:**
 ```bash
@@ -67,21 +68,21 @@ Content enters the system through multiple channels, in order of preference:
 
 ### 3. AI TUTOR PHILOSOPHY — "Backwards Pass"
 
-Claude's role is NOT to do the assignment. Claude's role is:
+The AI tutor's role is NOT to do the assignment. The AI tutor's role is:
 
 1. **Analyze**: Ingest all modules, textbooks, scholarly resources, video transcripts, and the assignment brief
 2. **Reverse-engineer**: Determine what the ideal assignment submission looks like based on all available information
 3. **Guide**: Present the student with a structured path to produce that ideal submission through interactive prompts
 
-**The student sits down on day one and Claude acts as an expert professor standing behind them:**
-- Claude leads the horse (student) to water; the student decides how much to drink
-- The quality of the assignment depends on how much the student engages with Claude's suggestions
-- Claude gives tips, call-outs, points to case studies, surfaces relevant module content
-- Claude does NOT write assignment content — it guides the student to produce it themselves
+**The student sits down on day one and the AI tutor acts as an expert professor standing behind them:**
+- The AI tutor leads the horse (student) to water; the student decides how much to drink
+- The quality of the assignment depends on how much the student engages with the tutor's suggestions
+- The AI tutor gives tips, call-outs, points to case studies, surfaces relevant module content
+- The AI tutor does NOT write assignment content — it guides the student to produce it themselves
 
 **"Call-outs" system:**
-- Claude proactively warns about common mistakes and edge cases
-- Example: If converting cm² to km², Claude reminds the student to convert each linear dimension first, THEN multiply — not convert the final area value
+- The AI tutor proactively warns about common mistakes and edge cases
+- Example: If converting cm² to km², the tutor reminds the student to convert each linear dimension first, THEN multiply — not convert the final area value
 - Call-outs build the learning experience by catching errors before they happen
 - Source call-outs from: module content, textbook warnings, professor preferences (from video transcripts), common engineering mistakes
 
@@ -95,17 +96,17 @@ Claude's role is NOT to do the assignment. Claude's role is:
 When the student opens an assignment, the flow is:
 
 ```
-1. Claude presents a plain-language brief of what's being asked
-2. Claude shows the "backwards pass" — what a strong submission covers
-3. Claude breaks the assignment into guided steps
+1. AI tutor presents a plain-language brief of what's being asked
+2. AI tutor shows the "backwards pass" — what a strong submission covers
+3. AI tutor breaks the assignment into guided steps
 4. For each step:
-   a. Claude explains what's needed
-   b. Claude surfaces relevant module content, textbook sections, case studies
-   c. Claude provides "call-outs" for common pitfalls
+   a. AI tutor explains what's needed
+   b. AI tutor surfaces relevant module content, textbook sections, case studies
+   c. AI tutor provides "call-outs" for common pitfalls
    d. Student works through the step
-   e. Student can ask Claude questions at any point
-   f. Claude reviews student's work and offers corrections/improvements
-5. At the end, Claude provides a checklist review against the marking criteria
+   e. Student can ask the AI tutor questions at any point
+   f. AI tutor reviews student's work and offers corrections/improvements
+5. At the end, AI tutor provides a checklist review against the marking criteria
 ```
 
 ### 5. WEEKLY VIDEO PROCESSING
@@ -122,7 +123,7 @@ When the student opens an assignment, the flow is:
 |-------|--------|
 | Framework | Next.js 16 (App Router) |
 | Database | Supabase (PostgreSQL) |
-| AI | Claude API via @anthropic-ai/sdk |
+| AI | Gemini API via @google/genai (primary); @anthropic-ai/sdk reserved for future use |
 | Browser automation | Playwright 1.58 |
 | PDF parsing | pdf-parse |
 | HTML parsing | cheerio |
@@ -173,7 +174,9 @@ study-companion/
 │   │   │   ├── client.ts          # Browser Supabase client
 │   │   │   ├── server.ts          # Server Supabase client
 │   │   │   └── middleware.ts      # Auth middleware helper
-│   │   ├── claude.ts              # Anthropic SDK singleton
+│   │   ├── env.ts                 # Zod-validated environment variables
+│   │   ├── gemini.ts              # Google GenAI SDK singleton (primary AI)
+│   │   ├── claude.ts              # Anthropic SDK singleton (reserved for future use)
 │   │   ├── scraper/               # Blackboard automation
 │   │   ├── parsers/               # HTML, PDF, video transcript
 │   │   └── ai/
@@ -185,7 +188,7 @@ study-companion/
 │       └── database.ts            # Supabase generated types
 ├── .mcp.json
 ├── CLAUDE.md                      # This file
-└── .env.local                     # ANTHROPIC_API_KEY + Supabase keys
+└── .env.local                     # GEMINI_API_KEY + Supabase keys (+ optional ANTHROPIC_API_KEY)
 ```
 
 ## Database Tables
@@ -201,9 +204,9 @@ All tables live in Supabase (PostgreSQL):
 
 ## Key Architecture Decisions
 
-1. **Direct context injection, NOT RAG.** Unit content (~200-500K tokens) fits in Claude's 1M context window. Better cross-referencing, simpler architecture.
+1. **Direct context injection, NOT RAG.** Unit content (~200-500K tokens) fits in Gemini's large context window. Better cross-referencing, simpler architecture.
 2. **Credentials never stored.** Blackboard creds held in React state only, used for one session, then discarded.
-3. **API routes for streaming operations.** Scraper progress, AI analysis, and chat all use SSE via ReadableStream.
+3. **API routes for streaming operations.** Scraper progress, AI analysis, and chat all use SSE via ReadableStream. AI calls go through Gemini API.
 4. **Screen recording as scraping fallback.** If Blackboard blocks automation, user scrolls through content while app records and transcribes.
 5. **Tailwind 4 uses CSS-native config.** No `tailwind.config.js` — use `@import "tailwindcss"` in CSS and `@theme` blocks for customization.
 6. **Supabase for persistence.** PostgreSQL via Supabase — use `@supabase/ssr` for server components, `@supabase/supabase-js` for client components.
@@ -229,10 +232,12 @@ npx tsc --noEmit
 ## Environment Variables
 
 ```
-ANTHROPIC_API_KEY=sk-ant-...
-NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
-SUPABASE_SERVICE_ROLE_KEY=eyJ...   # Server-side only
+GEMINI_API_KEY=...                 # Required — primary AI provider
+NEXT_PUBLIC_SUPABASE_URL=https://xxx.supabase.co  # Required
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...               # Required
+SUPABASE_SERVICE_ROLE_KEY=eyJ...   # Optional — server-side only
+ANTHROPIC_API_KEY=sk-ant-...       # Optional — reserved for future use
 ```
 
+All required env vars are validated at import time via `src/lib/env.ts` (Zod v4).
 No Blackboard credentials in .env. No other secrets.
