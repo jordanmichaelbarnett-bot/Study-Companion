@@ -6,11 +6,13 @@ import { Header } from "@/components/layout/header";
 import { StudyGuideView } from "@/components/assignments/study-guide-view";
 import { ChatInterface } from "@/components/chat/chat-interface";
 import { WorkZone } from "@/components/assignments/work-zone";
+import { SubmissionReview } from "@/components/assignments/submission-review";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Loader2, BookOpen, MessageSquare, PenLine } from "lucide-react";
+import { Loader2, BookOpen, MessageSquare, PenLine, FileCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/auth/auth-provider";
 import type { Assignment, StudyGuide } from "@/types/database";
 import { toast } from "sonner";
 
@@ -22,6 +24,7 @@ export default function AssignmentPage() {
   const [assignment, setAssignment] = useState<Assignment | null>(null);
   const [guide, setGuide] = useState<StudyGuide | null>(null);
   const [chatSessionId, setChatSessionId] = useState<string | null>(null);
+  const { userId } = useAuth();
   const [analyzing, setAnalyzing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("guide");
@@ -140,6 +143,13 @@ export default function AssignmentPage() {
                 <MessageSquare className="h-3.5 w-3.5" />
                 Chat with Tutor
               </TabsTrigger>
+              <TabsTrigger
+                value="submit"
+                className="gap-2 rounded-lg text-[13px] data-[state=active]:shadow-sm"
+              >
+                <FileCheck className="h-3.5 w-3.5" />
+                Submit
+              </TabsTrigger>
             </TabsList>
           </div>
 
@@ -192,6 +202,10 @@ export default function AssignmentPage() {
                 Setting up chat session...
               </p>
             )}
+          </TabsContent>
+
+          <TabsContent value="submit" className="flex-1 overflow-auto">
+            <SubmissionReview assignmentId={assignmentId} />
           </TabsContent>
         </Tabs>
       </div>

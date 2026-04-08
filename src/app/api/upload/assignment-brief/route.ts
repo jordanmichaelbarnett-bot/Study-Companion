@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { requireUserId } from "@/lib/supabase/auth";
 import { extractTextFromPdf } from "@/lib/parsers/pdf";
 import { uploadAssignmentBriefSchema } from "@/lib/validators";
 
@@ -29,6 +30,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { unitId, title, dueDate, weighting } = result.data;
+  const userId = await requireUserId();
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const supabase = await createClient();

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { requireUserId } from "@/lib/supabase/auth";
 import { extractTextFromPdf } from "@/lib/parsers/pdf";
 import { countTokens } from "@/lib/ai/token-manager";
 import { uploadFileModuleIdSchema } from "@/lib/validators";
@@ -49,6 +50,7 @@ export async function POST(request: NextRequest) {
   }
 
   const tokenCount = await countTokens(text);
+  const userId = await requireUserId();
 
   const supabase = await createClient();
   const { data, error } = await supabase

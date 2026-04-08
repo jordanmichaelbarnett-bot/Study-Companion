@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { analyzeAssignment } from "@/lib/ai/analyze-assignment";
 import { createClient } from "@/lib/supabase/server";
+import { requireUserId } from "@/lib/supabase/auth";
 import { recordUsage } from "@/lib/ai/token-usage-tracker";
 import { analyzeAssignmentSchema } from "@/lib/validators";
 
@@ -23,6 +24,7 @@ export async function POST(request: NextRequest) {
   recordUsage(2000);
 
   // Save the study guide
+  const userId = await requireUserId();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("study_guides")

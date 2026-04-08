@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { streamChatResponse } from "@/lib/ai/chat-with-context";
 import { createClient } from "@/lib/supabase/server";
+import { requireUserId } from "@/lib/supabase/auth";
 import { recordUsage } from "@/lib/ai/token-usage-tracker";
 import { estimateTokens } from "@/lib/ai/token-manager";
 import { chatMessageSchema } from "@/lib/validators";
@@ -17,6 +18,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { sessionId, message } = result.data;
+  const userId = await requireUserId();
 
   const stream = await streamChatResponse(sessionId, message);
 

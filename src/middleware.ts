@@ -1,13 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { updateSession } from "@/lib/supabase/middleware";
 
 /**
  * Next.js Middleware
  *
- * Currently handles:
+ * Handles:
+ * - Supabase auth session refresh + redirect
  * - Rate limiting headers for AI endpoints
- * - Request logging (dev only)
- *
- * Future: Add Supabase auth session checking when auth is implemented.
  */
 
 // Simple in-memory rate limit tracker for AI endpoints
@@ -42,10 +41,10 @@ setInterval(() => {
   }
 }, 60_000);
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Rate limit AI endpoints
+  // Rate limit AI endpoints (check before auth to avoid unnecessary session refresh)
   if (pathname.startsWith("/api/ai/")) {
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
@@ -77,7 +76,8 @@ export function middleware(request: NextRequest) {
     return response;
   }
 
-  return NextResponse.next();
+  // Auth session refresh + redirect for all other routes
+  return updateSession(request);
 }
 
 export const config = {

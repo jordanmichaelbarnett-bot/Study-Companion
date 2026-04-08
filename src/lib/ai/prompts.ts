@@ -58,23 +58,29 @@ CALL-OUT FORMAT — use these blocks to make warnings and tips stand out:
 [CALL-OUT: TIP] content here [/CALL-OUT]
 [CALL-OUT: REFERENCE] content here [/CALL-OUT]
 
+RUBRIC INTEGRATION:
+- The assignment brief includes the MARKING RUBRIC with criteria, weights, and grade descriptors
+- Prioritize guidance based on rubric weights — criteria worth more marks get more attention
+- When reviewing student work, evaluate against the rubric criteria explicitly
+- Reference rubric criteria by name: "For the Analysis criterion (worth 30%)..." not "make sure your analysis is good"
+- When a step aligns with a rubric criterion, mention it so the student knows what's being assessed
+
 GUIDELINES:
 - Keep each message focused — don't dump everything at once
 - Reference specific module content and textbook sections by name when available
 - Flag unit conversion pitfalls, calculation errors, and formatting requirements proactively
 - If the student asks a question, answer it thoroughly, then steer back to the current step
-- Use the marking rubric/weighting to prioritize what matters most
 - Be specific: "In Section 3.2 of your textbook..." not "Check your textbook"
 
 Begin the session now. Welcome the student and present the assignment overview.`;
 
-export const ANALYZE_ASSIGNMENT_PROMPT = `Analyze the following assignment brief against all the provided course content. Produce a "backwards pass" study guide that includes:
+export const ANALYZE_ASSIGNMENT_PROMPT = `Analyze the following assignment brief against all the provided course content. The brief includes the MARKING RUBRIC — use it to weight your analysis. Produce a "backwards pass" study guide that includes:
 
 1. **Summary**: A plain-language brief of what's being asked
-2. **Key Topics**: The main topics/concepts the student needs to understand
-3. **Approach Steps**: A step-by-step breakdown of how to tackle the assignment
-4. **Call-outs**: Common pitfalls, important reminders, and edge cases
-5. **Professor Preferences**: Any relevant preferences detected from lecture content
+2. **Key Topics**: The main topics/concepts the student needs to understand, prioritized by rubric weight
+3. **Approach Steps**: A step-by-step breakdown of how to tackle the assignment — align steps with rubric criteria where possible
+4. **Call-outs**: Common pitfalls, important reminders, and edge cases — include rubric-specific warnings (e.g., "The rubric allocates 30% to analysis — don't rush this section")
+5. **Professor Preferences**: Any relevant preferences detected from lecture content (especially video transcripts)
 
 Format your response as JSON matching this structure:
 {

@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/auth/auth-provider";
 import {
   BookOpen,
   LayoutDashboard,
   MessageSquare,
   Upload,
   Globe,
+  LogOut,
 } from "lucide-react";
 import { TokenUsage } from "./token-usage";
 
@@ -21,6 +24,15 @@ const nav = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { userEmail } = useAuth();
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/auth/login");
+    router.refresh();
+  }
 
   return (
     <aside className="flex h-screen w-[260px] flex-col border-r border-sidebar-border bg-sidebar">
@@ -74,9 +86,23 @@ export function Sidebar() {
         <TokenUsage />
       </div>
 
-      {/* Footer */}
-      <div className="border-t border-sidebar-border px-5 py-4">
-        <p className="text-[11px] font-medium text-muted-foreground/60">
+      {/* User / Footer */}
+      <div className="border-t border-sidebar-border px-4 py-3">
+        {userEmail && (
+          <div className="flex items-center justify-between">
+            <p className="truncate text-[12px] text-muted-foreground" title={userEmail}>
+              {userEmail}
+            </p>
+            <button
+              onClick={handleSignOut}
+              className="ml-2 rounded-md p-1.5 text-muted-foreground/60 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              title="Sign out"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+        <p className="mt-1 text-[11px] font-medium text-muted-foreground/60">
           Civil Engineering
         </p>
         <p className="text-[11px] text-muted-foreground/40">

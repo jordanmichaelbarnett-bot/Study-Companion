@@ -14,9 +14,11 @@ import {
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/auth/auth-provider";
 
 export default function NewUnitPage() {
   const router = useRouter();
+  const { userId } = useAuth();
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");

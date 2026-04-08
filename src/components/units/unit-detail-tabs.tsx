@@ -36,8 +36,11 @@ import {
   XCircle,
   List,
   Eye,
+  Trash2,
+  Video,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/auth/auth-provider";
 import { UploadDropzone } from "@/components/upload/dropzone";
 import { toast } from "sonner";
 import type { Module, Assignment, UnitResource } from "@/types/database";
@@ -200,13 +203,25 @@ export function UnitDetailTabs({
                           {mod.content.map((c) => (
                             <div
                               key={c.id}
-                              className="flex items-center gap-2 rounded-lg bg-muted/50 px-3 py-2 text-[13px]"
+                              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] ${
+                                c.source_type === "video_transcript"
+                                  ? "bg-violet-50 dark:bg-violet-950/20"
+                                  : "bg-muted/50"
+                              }`}
                             >
-                              <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                              {c.source_type === "video_transcript" ? (
+                                <Video className="h-3.5 w-3.5 text-violet-500" />
+                              ) : (
+                                <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                              )}
                               <span>{c.title}</span>
                               <Badge
                                 variant="secondary"
-                                className="ml-auto text-[10px]"
+                                className={`ml-auto text-[10px] ${
+                                  c.source_type === "video_transcript"
+                                    ? "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400"
+                                    : ""
+                                }`}
                               >
                                 {c.source_type.replace("_", " ")}
                               </Badge>
@@ -220,7 +235,20 @@ export function UnitDetailTabs({
                         unitId={unitId}
                         moduleId={mod.id}
                         onUploadComplete={() => {
-                          // Refresh module content
+                          refreshModuleContent(mod.id).then((content) => {
+                            setModules((prev) =>
+                              prev.map((m) =>
+                                m.id === mod.id ? { ...m, content } : m
+                              )
+                            );
+                          });
+                        }}
+                      />
+
+                      {/* YouTube transcript */}
+                      <InlineYoutubeInput
+                        moduleId={mod.id}
+                        onAdded={() => {
                           refreshModuleContent(mod.id).then((content) => {
                             setModules((prev) =>
                               prev.map((m) =>
@@ -244,6 +272,7 @@ export function UnitDetailTabs({
           unitId={unitId}
           resources={resources}
           onResourceAdded={(r) => setResources((prev) => [r, ...prev])}
+          onResourceDeleted={(id) => setResources((prev) => prev.filter((x) => x.id !== id))}
         />
       </TabsContent>
     </Tabs>
@@ -270,10 +299,12 @@ function ResourcesTab({
   unitId,
   resources,
   onResourceAdded,
+  onResourceDeleted,
 }: {
   unitId: string;
   resources: UnitResource[];
   onResourceAdded: (r: UnitResource) => void;
+  onResourceDeleted: (id: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
   const [detecting, setDetecting] = useState(false);
@@ -791,6 +822,26 @@ function ResourcesTab({
                         View PDF
                       </Button>
                     )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1.5 rounded-xl text-[12px] text-muted-foreground hover:text-destructive"
+                      onClick={async () => {
+                        const supabase = createClient();
+                        const { error } = await supabase
+                          .from("unit_resources")
+                          .delete()
+                          .eq("id", r.id);
+                        if (error) {
+                          toast.error("Failed to delete resource");
+                        } else {
+                          onResourceDeleted(r.id);
+                          toast.success("Resource deleted");
+                        }
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
                   </div>
                 </div>
               </CardHeader>
@@ -959,6 +1010,7 @@ function CreateModuleDialog({
   nextPosition: number;
   onCreated: (m: Module) => void;
 }) {
+  const { userId } = useAuth();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [saving, setSaving] = useState(false);
@@ -978,7 +1030,10 @@ function CreateModuleDialog({
       .select()
       .single();
 
-    if (!error && data) {
+    if (error) {
+      console.error("Failed to create module:", error);
+      toast.error(`Failed to create module: ${error.message}`);
+    } else if (data) {
       onCreated(data);
       setTitle("");
       setOpen(false);
@@ -1046,6 +1101,7 @@ function CreateAssignmentDialog({
   unitId: string;
   onCreated: (a: Assignment) => void;
 }) {
+  const { userId } = useAuth();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [brief, setBrief] = useState("");
@@ -1096,7 +1152,10 @@ function CreateAssignmentDialog({
           .select()
           .single();
 
-        if (!error && data) {
+        if (error) {
+          console.error("Failed to create assignment:", error);
+          toast.error("Failed to create assignment. Please try again.");
+        } else if (data) {
           onCreated(data);
           resetForm();
         }
@@ -1252,5 +1311,65 @@ function CreateAssignmentDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/* --- Inline YouTube Input (shown inside module expanded view) --- */
+
+function InlineYoutubeInput({
+  moduleId,
+  onAdded,
+}: {
+  moduleId: string;
+  onAdded: () => void;
+}) {
+  const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleAdd() {
+    if (!url.trim()) return;
+    setLoading(true);
+    try {
+      const res = await fetch("/api/upload/youtube", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ moduleId, url: url.trim() }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Failed");
+      }
+      toast.success("Video transcript added & summarized");
+      setUrl("");
+      onAdded();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to add video");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 flex items-center gap-2">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/10">
+        <Video className="h-3.5 w-3.5 text-violet-500" />
+      </div>
+      <Input
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+        placeholder="Paste YouTube URL to add video transcript..."
+        className="h-9 rounded-xl text-[13px]"
+        disabled={loading}
+      />
+      <Button
+        size="sm"
+        onClick={handleAdd}
+        disabled={loading || !url.trim()}
+        className="h-9 shrink-0 rounded-xl text-[12px]"
+      >
+        {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Add"}
+      </Button>
+    </div>
   );
 }

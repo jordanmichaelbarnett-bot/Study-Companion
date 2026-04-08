@@ -6,7 +6,12 @@
       "Bash(mv study-companion/.gitignore .)",
       "Bash(mv study-companion/.git .)",
       "Bash(rm -rf study-companion)",
-      "Bash(cp -a study-companion/. .)"
+      "Bash(cp -a study-companion/. .)",
+      "mcp__plugin_context7_context7__query-docs",
+      "Bash(npx tsc:*)",
+      "Bash(npm install:*)",
+      "Bash(curl -s -X POST http://localhost:3000/api/upload/resource -F \"file=@/dev/null;filename=test.pdf;type=application/pdf\" -F \"unitId=00000000-0000-0000-0000-000000000000\")",
+      "Bash(npx supabase:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

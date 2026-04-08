@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import { Header } from "@/components/layout/header";
 import { UploadDropzone } from "@/components/upload/dropzone";
+import { YoutubeUpload } from "@/components/upload/youtube-upload";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Upload, Video } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import type { Unit, Module } from "@/types/database";
 
@@ -110,10 +113,33 @@ export default function UploadPage() {
               className="animate-fade-in-up"
               style={{ animationDelay: "80ms" }}
             >
-              <UploadDropzone
-                unitId={selectedUnit}
-                moduleId={selectedModule}
-              />
+              <Tabs defaultValue="file" className="w-full">
+                <TabsList className="mb-4 h-10 rounded-xl bg-muted/50 p-1">
+                  <TabsTrigger
+                    value="file"
+                    className="gap-2 rounded-lg text-[13px] data-[state=active]:shadow-sm"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    File / Text
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="youtube"
+                    className="gap-2 rounded-lg text-[13px] data-[state=active]:shadow-sm"
+                  >
+                    <Video className="h-3.5 w-3.5" />
+                    YouTube
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="file">
+                  <UploadDropzone
+                    unitId={selectedUnit}
+                    moduleId={selectedModule}
+                  />
+                </TabsContent>
+                <TabsContent value="youtube">
+                  <YoutubeUpload moduleId={selectedModule} />
+                </TabsContent>
+              </Tabs>
             </div>
           )}
         </div>

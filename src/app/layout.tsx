@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Sidebar } from "@/components/layout/sidebar";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,10 +31,7 @@ export default function RootLayout({
     >
       <body className="flex h-full min-h-screen">
         <TooltipProvider>
-          <Sidebar />
-          <main className="flex flex-1 flex-col overflow-hidden">
-            {children}
-          </main>
+          {children}
           <Toaster position="bottom-right" richColors closeButton />
         </TooltipProvider>
       </body>

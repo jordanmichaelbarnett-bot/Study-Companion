@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { requireUserId } from "@/lib/supabase/auth";
 import { progressGetSchema, progressPostSchema } from "@/lib/validators";
 
 // GET: Fetch progress for an assignment
@@ -44,6 +45,7 @@ export async function POST(request: NextRequest) {
 
   const { assignmentId, stepNumber, status, notes } = result.data;
 
+  const userId = await requireUserId();
   const supabase = await createClient();
 
   const updates: Record<string, unknown> = {

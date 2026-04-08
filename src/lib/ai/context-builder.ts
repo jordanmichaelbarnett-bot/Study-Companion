@@ -5,6 +5,7 @@ import {
   truncateToTokenBudget,
   estimateTokens,
 } from "./token-manager";
+import { formatRubric } from "./rubric-formatter";
 import type { Content, Module, WebTextbookMetadata, TextbookTocEntry } from "@/types/database";
 
 interface BuildContextOptions {
@@ -59,13 +60,37 @@ export async function buildUnitContext(
     const basePriority = priorityModuleIds.has(mod.id) ? 1 : 2;
 
     const moduleText = modContent
-      .map((c) => `### ${c.title} (${c.source_type})\n${c.body}`)
+      .map((c) => {
+        if (c.source_type === "video_transcript") {
+          // Video content is pre-summarized at upload — tag it clearly for the AI
+          return `### ${c.title} [VIDEO SUMMARY]\n${c.body}`;
+        }
+        return `### ${c.title} (${c.source_type})\n${c.body}`;
+      })
       .join("\n\n");
 
     sections.push({
       title: `## Module: ${mod.title}`,
       body: moduleText,
       priority: basePriority,
+    });
+  }
+
+  // Include unit-level professor preferences if available
+  const { data: unit } = await supabase
+    .from("units")
+    .select("professor_preferences")
+    .eq("id", unitId)
+    .single();
+
+  if (unit?.professor_preferences?.length) {
+    const prefs = (unit.professor_preferences as { preference: string; source: string }[])
+      .map((p) => `- ${p.preference} (from: ${p.source})`)
+      .join("\n");
+    sections.push({
+      title: "## Professor Preferences",
+      body: `The following preferences have been detected from lecture/tutorial videos:\n${prefs}`,
+      priority: 1, // High priority — directly affects assignment quality
     });
   }
 
@@ -91,7 +116,6 @@ export async function buildUnitContext(
           // Include cached sections (already fetched on-demand)
           if (meta.cachedSections) {
             for (const [sectionUrl, cached] of Object.entries(meta.cachedSections)) {
-              // Find section title from TOC
               const sectionTitle = findTocTitle(meta.toc, sectionUrl) || "Section";
               sections.push({
                 title: `### ${r.title} — ${sectionTitle}`,
@@ -100,6 +124,7 @@ export async function buildUnitContext(
               });
             }
           }
+
         }
       } else if (r.body) {
         // PDF textbooks: include full body as before
@@ -180,7 +205,12 @@ export async function buildAssignmentContext(assignmentId: string): Promise<{
     }
   }
 
-  const briefText = `# ${assignment.title}\n\n${briefBody}\n\nDue: ${assignment.due_date || "TBD"}\nWeighting: ${assignment.weighting || "N/A"}%`;
+  // Format rubric if available
+  const rubricText = assignment.rubric?.length
+    ? formatRubric(assignment.rubric as Record<string, unknown>[])
+    : "";
+
+  const briefText = `# ${assignment.title}\n\n${briefBody}\n\nDue: ${assignment.due_date || "TBD"}\nWeighting: ${assignment.weighting || "N/A"}%${rubricText ? `\n\n${rubricText}` : ""}`;
 
   // Truncate brief if massive
   const brief = truncateToTokenBudget(briefText, budget.assignmentBrief);

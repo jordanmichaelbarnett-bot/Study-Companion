@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/auth/auth-provider";
 
 interface Message {
   role: "user" | "assistant";
@@ -78,6 +79,7 @@ const calloutStyles = {
 };
 
 export function WorkZone({ assignmentId, unitId, assignmentTitle }: WorkZoneProps) {
+  const { userId } = useAuth();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);

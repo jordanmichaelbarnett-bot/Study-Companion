@@ -3,12 +3,14 @@ import { SYSTEM_PROMPT } from "./prompts";
 import { buildUnitContext } from "./context-builder";
 import { getBudget, trimChatHistory, truncateToTokenBudget } from "./token-manager";
 import { createClient } from "@/lib/supabase/server";
+import { requireUserId } from "@/lib/supabase/auth";
 import type { ChatMessage } from "@/types/database";
 
 export async function streamChatResponse(
   sessionId: string,
   userMessage: string
 ) {
+  const userId = await requireUserId();
   const supabase = await createClient();
   const budget = getBudget();
 

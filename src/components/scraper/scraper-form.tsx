@@ -80,9 +80,29 @@ export function ScraperForm({ unitId }: ScraperFormProps) {
       bg: "bg-sky-50 dark:bg-sky-950/30",
       text: "text-sky-700 dark:text-sky-400",
     },
+    login: {
+      bg: "bg-violet-50 dark:bg-violet-950/30",
+      text: "text-violet-700 dark:text-violet-400",
+    },
+    navigating: {
+      bg: "bg-sky-50 dark:bg-sky-950/30",
+      text: "text-sky-700 dark:text-sky-400",
+    },
+    extracting: {
+      bg: "bg-amber-50 dark:bg-amber-950/30",
+      text: "text-amber-700 dark:text-amber-400",
+    },
+    saving: {
+      bg: "bg-emerald-50 dark:bg-emerald-950/30",
+      text: "text-emerald-700 dark:text-emerald-400",
+    },
     info: {
       bg: "bg-muted",
       text: "text-muted-foreground",
+    },
+    warning: {
+      bg: "bg-amber-50 dark:bg-amber-950/30",
+      text: "text-amber-700 dark:text-amber-400",
     },
     complete: {
       bg: "bg-emerald-50 dark:bg-emerald-950/30",

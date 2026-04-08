@@ -9,16 +9,19 @@ export type SourceType =
 
 export interface Unit {
   id: string;
+  user_id: string;
   name: string;
   code: string;
   term: string;
   blackboard_url: string | null;
+  professor_preferences: { preference: string; source: string }[];
   created_at: string;
   updated_at: string;
 }
 
 export interface Module {
   id: string;
+  user_id: string;
   unit_id: string;
   title: string;
   position: number;
@@ -29,6 +32,7 @@ export interface Module {
 
 export interface Content {
   id: string;
+  user_id: string;
   module_id: string;
   title: string;
   body: string;
@@ -42,6 +46,7 @@ export interface Content {
 
 export interface Assignment {
   id: string;
+  user_id: string;
   unit_id: string;
   title: string;
   brief: string;
@@ -55,6 +60,7 @@ export interface Assignment {
 
 export interface StudyGuide {
   id: string;
+  user_id: string;
   assignment_id: string;
   summary: string;
   key_topics: string[];
@@ -67,6 +73,7 @@ export interface StudyGuide {
 
 export interface ChatSession {
   id: string;
+  user_id: string;
   assignment_id: string | null;
   unit_id: string | null;
   title: string;
@@ -76,6 +83,7 @@ export interface ChatSession {
 
 export interface ChatMessage {
   id: string;
+  user_id: string;
   session_id: string;
   role: "user" | "assistant";
   content: string;
@@ -84,6 +92,7 @@ export interface ChatMessage {
 
 export interface AssignmentProgress {
   id: string;
+  user_id: string;
   assignment_id: string;
   step_number: number;
   status: "pending" | "in_progress" | "completed";
@@ -94,8 +103,35 @@ export interface AssignmentProgress {
   updated_at: string;
 }
 
+export interface Submission {
+  id: string;
+  user_id: string;
+  assignment_id: string;
+  content: string;
+  review_summary: string | null;
+  rubric_scores: { criterion: string; score: number; max: number; comment: string }[];
+  overall_score: number | null;
+  status: "draft" | "submitted" | "reviewed";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StepSubmission {
+  id: string;
+  user_id: string;
+  assignment_id: string;
+  step_number: number;
+  content: string;
+  feedback: string | null;
+  score: number | null;
+  status: "pending" | "reviewed" | "revised";
+  created_at: string;
+  updated_at: string;
+}
+
 export interface UnitResource {
   id: string;
+  user_id: string;
   unit_id: string;
   title: string;
   resource_type: string;
