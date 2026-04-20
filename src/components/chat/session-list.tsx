@@ -159,6 +159,7 @@ export function SessionList({
                             setEditTitle(session.title);
                           }}
                           className="rounded p-0.5 hover:bg-muted"
+                          aria-label={`Rename "${session.title}"`}
                         >
                           <Pencil className="h-3 w-3" />
                         </button>
@@ -168,6 +169,7 @@ export function SessionList({
                             handleDelete(session.id);
                           }}
                           className="rounded p-0.5 hover:bg-destructive/10 hover:text-destructive"
+                          aria-label={`Delete "${session.title}"`}
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>

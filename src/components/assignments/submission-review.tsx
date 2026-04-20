@@ -32,6 +32,7 @@ export function SubmissionReview({ assignmentId }: SubmissionReviewProps) {
   const [content, setContent] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [review, setReview] = useState<ReviewResult | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   async function handleReview() {
     if (!content.trim()) return;
@@ -182,9 +183,52 @@ export function SubmissionReview({ assignmentId }: SubmissionReviewProps) {
                   </div>
                 )}
               </div>
+
+              {/* Final submit action */}
+              <div className="flex items-center justify-end gap-3 border-t pt-4">
+                <Button
+                  variant="outline"
+                  className="rounded-xl"
+                  onClick={() => { setReview(null); setContent(""); }}
+                >
+                  Revise
+                </Button>
+                <Button
+                  className="gap-2 rounded-xl"
+                  onClick={() => {
+                    setSubmitted(true);
+                    toast.success("Assignment marked as complete!");
+                  }}
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  Mark as Final
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </>
+      )}
+
+      {/* Success state */}
+      {submitted && (
+        <Card className="animate-fade-in-up border-emerald-200 dark:border-emerald-800">
+          <CardContent className="flex flex-col items-center py-10">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-950/30">
+              <CheckCircle2 className="h-7 w-7 text-emerald-600" />
+            </div>
+            <p className="text-[16px] font-semibold">Assignment Complete</p>
+            <p className="mt-1.5 max-w-[320px] text-center text-[13px] text-muted-foreground">
+              You&apos;ve marked this assignment as final. Review your work against the rubric one more time before submitting to your university.
+            </p>
+            <Button
+              variant="outline"
+              className="mt-5 rounded-xl"
+              onClick={() => setSubmitted(false)}
+            >
+              Re-open for editing
+            </Button>
+          </CardContent>
+        </Card>
       )}
     </div>
   );

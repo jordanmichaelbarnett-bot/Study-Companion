@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
   }
 
   const tokenCount = await countTokens(text);
-  const userId = await requireUserId();
+  await requireUserId();
 
   const supabase = await createClient();
   const { data, error } = await supabase

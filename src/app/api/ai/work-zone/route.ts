@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { sessionId, message } = result.data;
-  const userId = await requireUserId();
+  await requireUserId();
 
   const stream = await streamWorkZoneResponse(sessionId, message);
 

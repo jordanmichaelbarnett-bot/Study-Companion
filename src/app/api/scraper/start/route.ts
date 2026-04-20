@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const userId = await requireUserId();
+  await requireUserId();
 
   const encoder = new TextEncoder();
   const readable = new ReadableStream({

@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { unitId, title, dueDate, weighting } = result.data;
-  const userId = await requireUserId();
+  await requireUserId();
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const supabase = await createClient();

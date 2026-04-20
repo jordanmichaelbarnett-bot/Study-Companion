@@ -4,8 +4,10 @@ import { useState, useRef, useEffect, useCallback, Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { StepFeedback } from "./step-feedback";
 import {
   ArrowUp,
+  ClipboardCheck,
   Loader2,
   GraduationCap,
   Play,
@@ -86,6 +88,10 @@ export function WorkZone({ assignmentId, unitId, assignmentTitle }: WorkZoneProp
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [started, setStarted] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [feedback, setFeedback] = useState<{
+    feedback: string; score: number; strengths: string[]; improvements: string[];
+  } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -238,6 +244,34 @@ export function WorkZone({ assignmentId, unitId, assignmentTitle }: WorkZoneProp
     );
   }
 
+  async function handleReviewStep() {
+    // Collect the last user message as the student's work
+    const lastUserMsg = [...messages].reverse().find((m) => m.role === "user");
+    if (!lastUserMsg) return;
+
+    setReviewing(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/ai/validate-step", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          assignmentId,
+          stepNumber: 1,
+          stepTitle: assignmentTitle,
+          content: lastUserMsg.content,
+        }),
+      });
+      if (!res.ok) throw new Error("Review failed");
+      const data = await res.json();
+      setFeedback(data);
+    } catch {
+      toast.error("Failed to review work. Please try again.");
+    } finally {
+      setReviewing(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -316,9 +350,36 @@ export function WorkZone({ assignmentId, unitId, assignmentTitle }: WorkZoneProp
         </div>
       </ScrollArea>
 
+      {/* Step feedback */}
+      {feedback && (
+        <div className="border-t px-4 py-3">
+          <div className="mx-auto max-w-2xl">
+            <StepFeedback {...feedback} />
+          </div>
+        </div>
+      )}
+
       {/* Input area */}
       <div className="border-t bg-background/80 backdrop-blur-sm">
         <div className="mx-auto max-w-2xl px-4 py-4">
+          {/* Action buttons */}
+          {messages.length > 0 && !isStreaming && (
+            <div className="mb-3 flex justify-center gap-2">
+              {messages[messages.length - 1].role === "assistant" && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2 rounded-xl text-[13px]"
+                  onClick={handleReviewStep}
+                  disabled={reviewing || !messages.some((m) => m.role === "user")}
+                >
+                  {reviewing ? <Loader2 className="h-3 w-3 animate-spin" /> : <ClipboardCheck className="h-3 w-3" />}
+                  {reviewing ? "Reviewing..." : "Review My Work"}
+                </Button>
+              )}
+            </div>
+          )}
+
           {/* Resume button — shown when returning to a paused session */}
           {messages.length > 0 &&
             !isStreaming &&

@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { assignmentId, content } = result.data;
-  const userId = await requireUserId();
+  await requireUserId();
 
   try {
     const review = await reviewSubmission(assignmentId, content);

@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   recordUsage(2000);
 
   // Save the study guide
-  const userId = await requireUserId();
+  await requireUserId();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("study_guides")

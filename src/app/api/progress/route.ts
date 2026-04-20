@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
 
   const { assignmentId, stepNumber, status, notes } = result.data;
 
-  const userId = await requireUserId();
+  await requireUserId();
   const supabase = await createClient();
 
   const updates: Record<string, unknown> = {

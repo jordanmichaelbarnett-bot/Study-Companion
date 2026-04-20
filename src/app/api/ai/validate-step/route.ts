@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { assignmentId, stepNumber, stepTitle, content } = result.data;
-  const userId = await requireUserId();
+  await requireUserId();
 
   try {
     const validation = await validateStep(assignmentId, stepNumber, stepTitle, content);

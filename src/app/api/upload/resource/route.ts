@@ -45,7 +45,7 @@ async function handleRegister(request: NextRequest) {
   }
 
   const { unitId, title, filePath, fileSize } = result.data;
-  const userId = await requireUserId();
+  await requireUserId();
   const supabase = await createClient();
 
   const sizeMB = (fileSize / 1024 / 1024).toFixed(1);
@@ -103,7 +103,7 @@ async function handleDirectUpload(request: NextRequest) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const userId = await requireUserId();
+  await requireUserId();
   const supabase = await createClient();
 
   // Upload to Supabase Storage

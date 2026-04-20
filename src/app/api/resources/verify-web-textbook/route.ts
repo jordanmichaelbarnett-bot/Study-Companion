@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     return NextResponse.json(
       {
-        error: `Failed to fetch URL: ${err instanceof Error ? err.message : "Network error"}`,
+        error: "Failed to fetch URL. The page may be unreachable or require authentication.",
         accessible: false,
       },
       { status: 422 }

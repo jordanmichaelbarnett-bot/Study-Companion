@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowUp, Loader2, GraduationCap } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 
 interface Message {
@@ -127,10 +128,14 @@ export function ChatInterface({ sessionId }: { sessionId: string }) {
                   className={`max-w-[85%] ${
                     msg.role === "user"
                       ? "rounded-2xl rounded-br-md bg-primary px-4 py-3 text-[14px] leading-relaxed text-primary-foreground"
-                      : "text-[14px] leading-relaxed"
+                      : "prose prose-sm max-w-none text-[14px] leading-relaxed dark:prose-invert"
                   }`}
                 >
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                  {msg.role === "user" ? (
+                    <p className="whitespace-pre-wrap">{msg.content}</p>
+                  ) : (
+                    <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  )}
                   {msg.role === "assistant" &&
                     isStreaming &&
                     i === messages.length - 1 && (
